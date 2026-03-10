@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allama Iqbal Open University Tutors Online</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#eef2f7;margin:0}
+.header{background:#1f3c88;color:#fff;padding:18px;text-align:center}
+.header h1{margin:0;font-size:24px}
+.header p{margin:4px 0 0 0;font-size:14px}
+.container{max-width:900px;margin:25px auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 0 10px rgba(0,0,0,.1)}
+input,button{width:100%;padding:10px;margin-top:10px;border-radius:6px;border:1px solid #ccc}
+button{background:#27ae60;color:#fff;border:none;font-size:16px;cursor:pointer}
+button:hover{opacity:.9}
+.hidden{display:none}
+table{width:100%;margin-top:20px;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:8px;text-align:center}
+th{background:#1f3c88;color:#fff}
+.statusPending{color:orange;font-weight:bold}
+.statusAccepted{color:green;font-weight:bold}
+.adminBtn{background:#2980b9}
+.note{font-size:13px;color:#555;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>Allama Iqbal Open University Tutors Online</h1>
+<p>Admin: Prof. Syeda Fatima Shah Bukhari | Course 290</p>
+</div>
+
+<div class="container" id="registerBox">
+<h3>Student Registration / طالب علم رجسٹریشن</h3>
+<input type="text" id="regName" placeholder="Student Name / نام">
+<input type="text" id="regWhats" placeholder="WhatsApp Number / واٹس ایپ نمبر">
+<input type="password" id="regPass" placeholder="Password / پاس ورڈ">
+<button onclick="registerStudent()">Register / رجسٹر کریں</button>
+<p class="note">Register karne ke baad login karein.</p>
+</div>
+
+<div class="container" id="loginBox">
+<h3>Student Login / لاگ ان</h3>
+<input type="text" id="loginName" placeholder="Student Name / نام">
+<input type="password" id="loginPass" placeholder="Password / پاس ورڈ">
+<button onclick="loginStudent()">Login / لاگ ان</button>
+</div>
+
+<div class="container hidden" id="studentPanel">
+<h3>Submit Assignment / اسائنمنٹ جمع کروائیں</h3>
+<input type="text" id="assignmentNumber" placeholder="Assignment Number / اسائنمنٹ نمبر">
+<button onclick="submitAssignment()">Submit Assignment / جمع کروائیں</button>
+</div>
+
+<div class="container">
+<h3>Admin Panel (View Submissions)</h3>
+<table id="dataTable">
+<tr>
+<th>Student</th>
+<th>Assignment</th>
+<th>WhatsApp</th>
+<th>Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</table>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")||"[]");
+let submissions = JSON.parse(localStorage.getItem("submissions")||"[]");
+let currentStudent=null;
+
+function save(){
+localStorage.setItem("students",JSON.stringify(students));
+localStorage.setItem("submissions",JSON.stringify(submissions));
+}
+
+function registerStudent(){
+let name=document.getElementById("regName").value;
+let whats=document.getElementById("regWhats").value;
+let pass=document.getElementById("regPass").value;
+
+if(!name||!pass){alert("Please fill all fields");return}
+
+students.push({name,whats,pass});
+save();
+alert("Registration successful. Now login.");
+}
+
+function loginStudent(){
+let name=document.getElementById("loginName").value;
+let pass=document.getElementById("loginPass").value;
+
+let user=students.find(s=>s.name===name && s.pass===pass);
+
+if(!user){alert("Login failed");return}
+
+currentStudent=user;
+document.getElementById("studentPanel").classList.remove("hidden");
+alert("Login successful");
+}
+
+function submitAssignment(){
+let num=document.getElementById("assignmentNumber").value;
+if(!num){alert("Enter assignment number");return}
+
+let data={
+name:currentStudent.name,
+whats:currentStudent.whats,
+assignment:num,
+status:"Pending",
+date:new Date().toLocaleDateString()
+};
+
+submissions.push(data);
+save();
+render();
+alert("Assignment submitted");
+}
+
+function acceptAssignment(i){
+submissions[i].status="Accepted";
+save();
+render();
+alert("Assignment accepted");
+}
+
+function render(){
+let table=document.getElementById("dataTable");
+while(table.rows.length>1) table.deleteRow(1);
+
+submissions.forEach((s,i)=>{
+let r=table.insertRow();
+r.insertCell(0).innerText=s.name;
+r.insertCell(1).innerText=s.assignment;
+r.insertCell(2).innerText=s.whats;
+r.insertCell(3).innerText=s.date;
+
+let statusCell=r.insertCell(4);
+statusCell.innerHTML=s.status=="Accepted"
+?'<span class="statusAccepted">Accepted</span>'
+:'<span class="statusPending">Pending</span>';
+
+let action=r.insertCell(5);
+if(s.status!="Accepted"){
+action.innerHTML=`<button class='adminBtn' onclick='acceptAssignment(${i})'>Accept</button>`;
+}
+});
+}
+
+render();
+</script>
+
+</body>
+</html>
